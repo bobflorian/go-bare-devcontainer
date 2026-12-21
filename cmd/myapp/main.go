@@ -8,13 +8,16 @@ import (
 	"time"
 )
 
+// unknownValue is reported when build metadata or the hostname is unavailable.
+const unknownValue = "unknown"
+
 var (
 	// Version represents the application version, set during build time.
 	Version = "dev"
 	// BuildTime represents when the application was built, set during build time.
-	BuildTime = "unknown"
+	BuildTime = unknownValue
 	// Commit represents the git commit hash, set during build time.
-	Commit = "unknown"
+	Commit = unknownValue
 )
 
 func main() {
@@ -45,7 +48,7 @@ var hostnameFunc = os.Hostname
 func getHostname() string {
 	hostname, err := hostnameFunc()
 	if err != nil {
-		return "unknown"
+		return unknownValue
 	}
 	return hostname
 }

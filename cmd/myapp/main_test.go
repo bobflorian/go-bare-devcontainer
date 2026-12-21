@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestMain(t *testing.T) {
+func TestMainOutput(t *testing.T) {
 	// Capture stdout
 	oldStdout := os.Stdout
 	r, w, _ := os.Pipe()
@@ -78,7 +78,7 @@ func TestGetHostnameError(t *testing.T) {
 
 	// Test that getHostname returns "unknown" on error
 	hostname := getHostname()
-	if hostname != "unknown" {
+	if hostname != unknownValue {
 		t.Errorf("Expected hostname to be 'unknown' on error, got '%s'", hostname)
 	}
 }
@@ -91,8 +91,8 @@ func TestBuildVariables(t *testing.T) {
 		expected string
 	}{
 		{"Version", Version, "dev"},
-		{"BuildTime", BuildTime, "unknown"},
-		{"Commit", Commit, "unknown"},
+		{"BuildTime", BuildTime, unknownValue},
+		{"Commit", Commit, unknownValue},
 	}
 
 	for _, tt := range tests {

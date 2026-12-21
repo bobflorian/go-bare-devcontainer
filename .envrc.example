@@ -13,7 +13,7 @@ export BUILD_TIME=$(date -u '+%Y-%m-%d_%H:%M:%S')
 export GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 
 # Development tools
-export GOLANGCI_LINT_VERSION=v1.54.2
+export GOLANGCI_LINT_VERSION=v2.16.0
 
 # Project-specific paths
 export PATH="${PWD}/bin:${PATH}"

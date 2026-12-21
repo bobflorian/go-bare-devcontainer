@@ -4,6 +4,12 @@ default:
 binary_name := "myapp"
 binary_path := "./cmd/" + binary_name
 
+# Build metadata: uses the values .envrc exports, falling back to computing them
+version := env("APP_VERSION", "dev")
+build_time := env("BUILD_TIME", `date -u '+%Y-%m-%d_%H:%M:%S'`)
+commit := env("GIT_COMMIT", `git rev-parse --short HEAD 2>/dev/null || echo unknown`)
+ldflags := "-X main.Version=" + version + " -X main.BuildTime=" + build_time + " -X main.Commit=" + commit
+
 # Create a new Go project from this template
 new-project name="":
     #!/usr/bin/env bash
@@ -85,7 +91,7 @@ new-project name="":
     # Initialize git repository
     echo "Initializing git repository..."
     git init
-    
+
     # Create initial .gitignore if it doesn't exist
     if [ ! -f ".gitignore" ]; then
         echo '# Binaries for programs and plugins' > .gitignore
@@ -187,7 +193,7 @@ dry-run name="":
 
 # Build binary
 build:
-    go build -v -o bin/{{binary_name}} {{binary_path}}
+    go build -v -ldflags "{{ldflags}}" -o bin/{{binary_name}} {{binary_path}}
 
 # Run with hot reload
 dev:
@@ -230,14 +236,14 @@ debug:
 
 build-all: check test audit
     @echo "Building for multiple platforms..."
-    GOOS=linux GOARCH=amd64 go build -o bin/{{binary_name}}-linux-amd64 {{binary_path}}
-    GOOS=linux GOARCH=arm64 go build -o bin/{{binary_name}}-linux-arm64 {{binary_path}}
-    GOOS=darwin GOARCH=amd64 go build -o bin/{{binary_name}}-darwin-amd64 {{binary_path}}
-    GOOS=darwin GOARCH=arm64 go build -o bin/{{binary_name}}-darwin-arm64 {{binary_path}}
-    GOOS=windows GOARCH=amd64 go build -o bin/{{binary_name}}-windows-amd64.exe {{binary_path}}
+    GOOS=linux GOARCH=amd64 go build -ldflags "{{ldflags}}" -o bin/{{binary_name}}-linux-amd64 {{binary_path}}
+    GOOS=linux GOARCH=arm64 go build -ldflags "{{ldflags}}" -o bin/{{binary_name}}-linux-arm64 {{binary_path}}
+    GOOS=darwin GOARCH=amd64 go build -ldflags "{{ldflags}}" -o bin/{{binary_name}}-darwin-amd64 {{binary_path}}
+    GOOS=darwin GOARCH=arm64 go build -ldflags "{{ldflags}}" -o bin/{{binary_name}}-darwin-arm64 {{binary_path}}
+    GOOS=windows GOARCH=amd64 go build -ldflags "{{ldflags}}" -o bin/{{binary_name}}-windows-amd64.exe {{binary_path}}
     @echo "Build complete!"
 
-# Security audit - requires: go install github.com/sonatype-nexus-community/nancy@latest && go install golang.org/x/vuln/cmd/govulncheck@latest
+# Security audit - requires nancy and govulncheck (installed in the devcontainer)
 audit:
     go list -json -deps ./... | nancy sleuth
     govulncheck ./...

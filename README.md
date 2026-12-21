@@ -34,7 +34,7 @@ This project was created with heavy use of AI (Claude Code)
 
 **Prerequisites:**
 
-- Go 1.24.3+
+- Go 1.27+
 - [just](https://github.com/casey/just) command runner
 
 **Setup:**
@@ -56,14 +56,14 @@ Hello, World!
 
 === Application Info ===
 Version:     dev
-Build Time:  unknown
-Commit:      unknown
+Build Time:  2026-12-21_15:30:45
+Commit:      0497391
 
 === System Info ===
 OS:          linux
 Architecture: amd64
 CPU Cores:   8
-Go Version:  go1.24.3
+Go Version:  go1.27.5
 Hostname:    container-123
 Current Time: 2025-01-06 15:30:45
 
@@ -87,6 +87,12 @@ Current Time: 2025-01-06 15:30:45
 | `just deps` | Update dependencies |
 
 ## Build Targets
+
+`just build` and `just build-all` stamp the binary with `-ldflags -X`:
+`main.Version` from `APP_VERSION` (default `dev`), `main.BuildTime` from `BUILD_TIME`
+and `main.Commit` from `GIT_COMMIT`. `.envrc` exports all three; without direnv the
+justfile computes the time and commit itself. `go run` and `go test` keep the
+defaults (`dev`, `unknown`).
 
 The `just build-all` command creates binaries for:
 
@@ -137,8 +143,8 @@ open coverage.html
 
 This project uses DevContainers for consistent development environments. The container includes:
 
-- Go 1.24.3
-- Development tools (golangci-lint, air, delve, etc.)
+- Go 1.27 (devcontainer base image `mcr.microsoft.com/devcontainers/go:1.27-bookworm`)
+- Development tools pinned in the Dockerfile (golangci-lint v2, air, delve, gofumpt, govulncheck, hadolint for amd64 and arm64, etc.)
 - Security audit tools (nancy, govulncheck)
 - VS Code extensions for Go development
 
