@@ -1,46 +1,26 @@
-# golangci-lint configuration
-# https://golangci-lint.run/usage/configuration/
-
+version: "2"
 run:
-  timeout: 5m
-  tests: true
   build-tags:
     - integration
-
+  tests: true
 output:
   formats:
-    - format: colored-line-number
-      print-issued-lines: true
-      print-linter-name: true
-
+    text:
+      path: stdout
 linters:
   enable:
-    # Default linters
-    - errcheck
-    - gosimple
-    - govet
-    - ineffassign
-    - staticcheck
-    - typecheck
-    - unused
-
-    # Additional linters
     - bodyclose
+    - copyloopvar
     - dogsled
     - dupl
-    - copyloopvar # replaced exportloopref which is deprecated
     - exhaustive
-    - gci
     - gochecknoinits
     - gocognit
     - goconst
     - gocritic
     - gocyclo
     - godot
-    - gofmt
-    - gofumpt
     - goheader
-    - goimports
     - goprintffuncname
     - gosec
     - lll
@@ -53,128 +33,124 @@ linters:
     - revive
     - rowserrcheck
     - sqlclosecheck
-    - stylecheck
+    - staticcheck
     - unconvert
     - unparam
     - whitespace
-
   disable:
-    - wsl   # Whitespace linter - too strict
-    - nlreturn # New line return - too strict
-
-linters-settings:
-  errcheck:
-    check-type-assertions: true
-    check-blank: true
-
-  exhaustive:
-    default-signifies-exhaustive: true
-
-  goconst:
-    min-len: 3
-    min-occurrences: 3
-
-  gocritic:
-    enabled-tags:
-      - diagnostic
-      - experimental
-      - opinionated
-      - performance
-      - style
-
-  gocyclo:
-    min-complexity: 15
-
-  gocognit:
-    min-complexity: 20
-
-  gofmt:
-    simplify: true
-
-  goimports:
-    local-prefixes: github.com/yourusername/yourproject
-
-
-  govet:
-    enable-all: true
-
-  lll:
-    line-length: 120
-    tab-width: 4
-
-  misspell:
-    locale: US
-
-  nakedret:
-    max-func-lines: 30
-
-  prealloc:
-    simple: true
-    range-loops: true
-    for-loops: true
-
-  revive:
-    ignore-generated-header: true
-    severity: warning
+    - nlreturn
+    - wsl
+  settings:
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+    exhaustive:
+      default-signifies-exhaustive: true
+    gocognit:
+      min-complexity: 20
+    goconst:
+      min-len: 3
+      min-occurrences: 3
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - experimental
+        - opinionated
+        - performance
+        - style
+    gocyclo:
+      min-complexity: 15
+    govet:
+      enable-all: true
+    lll:
+      line-length: 120
+      tab-width: 4
+    misspell:
+      locale: US
+    nakedret:
+      max-func-lines: 30
+    prealloc:
+      simple: true
+      range-loops: true
+      for-loops: true
+    revive:
+      severity: warning
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        - name: exported
+        - name: if-return
+        - name: increment-decrement
+        - name: var-naming
+        - name: var-declaration
+        - name: package-comments
+        - name: range
+        - name: receiver-naming
+        - name: time-naming
+        - name: unexported-return
+        - name: indent-error-flow
+        - name: errorf
+        - name: empty-block
+        - name: superfluous-else
+        - name: unused-parameter
+        - name: unreachable-code
+        - name: redefines-builtin-id
+    unparam:
+      check-exported: false
+  exclusions:
+    generated: lax
     rules:
-      - name: blank-imports
-      - name: context-as-argument
-      - name: context-keys-type
-      - name: dot-imports
-      - name: error-return
-      - name: error-strings
-      - name: error-naming
-      - name: exported
-      - name: if-return
-      - name: increment-decrement
-      - name: var-naming
-      - name: var-declaration
-      - name: package-comments
-      - name: range
-      - name: receiver-naming
-      - name: time-naming
-      - name: unexported-return
-      - name: indent-error-flow
-      - name: errorf
-      - name: empty-block
-      - name: superfluous-else
-      - name: unused-parameter
-      - name: unreachable-code
-      - name: redefines-builtin-id
-
-  unparam:
-    check-exported: false
-
-  unused:
-    check-exported: false
-
+      - linters:
+          - dupl
+          - errcheck
+          - gocognit
+          - gocyclo
+          - gosec
+        path: _test\.go
+      - linters:
+          - golint
+          - staticcheck
+        path: \.pb\.go
+      - linters:
+          - lll
+        source: https://
+    paths:
+      - vendor
+      - third_party
+      - testdata
+      - examples
+      - bin
+      - third_party$
+      - builtin$
+      - examples$
 issues:
-  exclude-use-default: false
-  exclude-dirs:
-    - vendor
-    - third_party
-    - testdata
-    - examples
-    - bin
   max-issues-per-linter: 50
   max-same-issues: 10
-  exclude-rules:
-    # Exclude some linters from running on tests files
-    - path: _test\.go
-      linters:
-        - gocyclo
-        - errcheck
-        - dupl
-        - gosec
-        - gocognit
-
-    # Exclude known issues in generated files
-    - path: \.pb\.go
-      linters:
-        - golint
-        - stylecheck
-
-    # Exclude lll issues for long lines with URLs
-    - linters:
-        - lll
-      source: "https://"
+formatters:
+  enable:
+    - gci
+    - gofmt
+    - gofumpt
+    - goimports
+  settings:
+    gofmt:
+      simplify: true
+    goimports:
+      local-prefixes:
+        - github.com/yourusername/yourproject
+  exclusions:
+    generated: lax
+    paths:
+      - vendor
+      - third_party
+      - testdata
+      - examples
+      - bin
+      - third_party$
+      - builtin$
+      - examples$

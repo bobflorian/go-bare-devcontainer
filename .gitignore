@@ -1,0 +1,24 @@
+# Build output
+/bin/
+*.exe
+*.test
+
+# Coverage
+coverage.out
+coverage.txt
+coverage.html
+*.coverprofile
+
+# Go workspace / tooling
+go.work
+go.work.sum
+/tmp/
+
+# Local environment overrides
+.envrc.local
+.env
+
+# OS / editor
+.DS_Store
+.idea/
+*.swp
